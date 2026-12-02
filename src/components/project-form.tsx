@@ -4,33 +4,42 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { createLocalRepository } from "@/lib/projects/repository";
+import { parseNewProject, type NewProjectErrors } from "@/lib/projects/schema";
 
 const inputClass =
   "w-full rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-sm outline-none transition-colors placeholder:text-zinc-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-700 dark:bg-zinc-900";
 
+const errorClass = "text-sm text-red-600 dark:text-red-400";
+
 export function ProjectForm() {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
+  const [errors, setErrors] = useState<NewProjectErrors>({});
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const title = String(data.get("title") ?? "").trim();
-    const brief = String(data.get("brief") ?? "").trim();
+    const result = parseNewProject({
+      title: data.get("title"),
+      brief: data.get("brief"),
+    });
 
-    if (!title) {
-      setError("Give your project a title.");
+    if (!result.success) {
+      setErrors(result.errors);
       return;
     }
 
-    setError(null);
+    setErrors({});
+    setSaveError(null);
     setSaving(true);
     try {
-      await createLocalRepository().create({ title, brief });
+      await createLocalRepository().create(result.data);
       router.push("/projects");
     } catch {
-      setError("Could not save the project. Check that browser storage is available.");
+      setSaveError(
+        "Could not save the project. Check that browser storage is available.",
+      );
       setSaving(false);
     }
   }
@@ -47,9 +56,15 @@ export function ProjectForm() {
           type="text"
           placeholder="e.g. Pricing page redesign"
           autoComplete="off"
-          aria-describedby={error ? "form-error" : undefined}
+          aria-invalid={errors.title ? true : undefined}
+          aria-describedby={errors.title ? "title-error" : undefined}
           className={inputClass}
         />
+        {errors.title && (
+          <p id="title-error" role="alert" className={errorClass}>
+            {errors.title}
+          </p>
+        )}
       </div>
 
       <div className="flex flex-col gap-2">
@@ -61,17 +76,24 @@ export function ProjectForm() {
           name="brief"
           rows={6}
           placeholder="What is this project, who is it for and what does done look like?"
+          aria-invalid={errors.brief ? true : undefined}
+          aria-describedby={errors.brief ? "brief-error" : undefined}
           className={inputClass}
         />
+        {errors.brief && (
+          <p id="brief-error" role="alert" className={errorClass}>
+            {errors.brief}
+          </p>
+        )}
         <p className="text-xs text-zinc-500">
           Keep it short. This is the first thing a model reads in your context
           pack.
         </p>
       </div>
 
-      {error && (
-        <p id="form-error" role="alert" className="text-sm text-red-600 dark:text-red-400">
-          {error}
+      {saveError && (
+        <p role="alert" className={errorClass}>
+          {saveError}
         </p>
       )}
 

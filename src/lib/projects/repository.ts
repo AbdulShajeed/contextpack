@@ -1,3 +1,5 @@
+import { z } from "zod";
+import { newProjectSchema, projectSchema } from "./schema";
 import type { NewProject, Project, ProjectPatch } from "./types";
 
 /**
@@ -23,17 +25,9 @@ export type RepositoryOptions = {
 
 export const STORAGE_KEY = "contextpack:projects:v1";
 
-function isProjectArray(value: unknown): value is Project[] {
-  return (
-    Array.isArray(value) &&
-    value.every(
-      (item) =>
-        typeof item === "object" &&
-        item !== null &&
-        typeof (item as Project).id === "string" &&
-        typeof (item as Project).title === "string",
-    )
-  );
+function parseProjects(value: unknown): Project[] {
+  const result = z.array(projectSchema).safeParse(value);
+  return result.success ? result.data : [];
 }
 
 /**
@@ -53,7 +47,7 @@ export function createStorageRepository(
     if (!raw) return [];
     try {
       const parsed: unknown = JSON.parse(raw);
-      return isProjectArray(parsed) ? parsed : [];
+      return parseProjects(parsed);
     } catch {
       return [];
     }
@@ -73,11 +67,12 @@ export function createStorageRepository(
     },
 
     async create(input) {
+      const { title, brief } = newProjectSchema.parse(input);
       const timestamp = now().toISOString();
       const project: Project = {
         id: generateId(),
-        title: input.title,
-        brief: input.brief,
+        title,
+        brief,
         instructions: "",
         decisions: [],
         notes: [],
