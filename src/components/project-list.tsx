@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useProjects } from "@/lib/projects/use-projects";
 
 const dateFormat = new Intl.DateTimeFormat("en", {
@@ -22,6 +23,12 @@ function EmptyState() {
         A project holds the brief, decisions, instructions and notes you want
         any AI model to know. Your projects will show up here.
       </p>
+      <Link
+        href="/projects/new"
+        className="mt-6 rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-500"
+      >
+        Create your first project
+      </Link>
     </div>
   );
 }
