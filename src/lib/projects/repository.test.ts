@@ -132,6 +132,53 @@ describe("createStorageRepository", () => {
     expect((await ctx.repo.list()).map((p) => p.id)).toEqual(["id-2"]);
   });
 
+  it("persists a removal so it survives reloading from storage", async () => {
+    const { storage } = createFakeStorage();
+    const first = createStorageRepository(storage, { generateId: () => "a" });
+    await first.create({ title: "A", brief: "" });
+    await first.remove("a");
+
+    const reloaded = createStorageRepository(storage);
+    expect(await reloaded.list()).toEqual([]);
+    expect(await reloaded.get("a")).toBeNull();
+  });
+
+  it("leaves the other projects untouched when removing one", async () => {
+    const keep = await ctx.repo.create({ title: "Keep", brief: "Brief" });
+    await ctx.repo.create({ title: "Drop", brief: "" });
+    await ctx.repo.remove("id-2");
+
+    expect(await ctx.repo.list()).toEqual([keep]);
+  });
+
+  it("removes a project together with its notes and instructions", async () => {
+    await ctx.repo.create({ title: "A", brief: "" });
+    await ctx.repo.update("id-1", {
+      instructions: "Be brief.",
+      notes: [{ id: "n1", text: "Remember this", createdAt: "2026-12-03T00:00:00.000Z" }],
+    });
+    await ctx.repo.remove("id-1");
+
+    expect(await ctx.repo.get("id-1")).toBeNull();
+    expect(await ctx.repo.list()).toEqual([]);
+  });
+
+  it("does nothing when removing a project that does not exist", async () => {
+    const created = await ctx.repo.create({ title: "A", brief: "" });
+    await expect(ctx.repo.remove("missing")).resolves.toBeUndefined();
+
+    expect(await ctx.repo.list()).toEqual([created]);
+  });
+
+  it("can remove every project, leaving an empty list", async () => {
+    await ctx.repo.create({ title: "A", brief: "" });
+    await ctx.repo.create({ title: "B", brief: "" });
+    await ctx.repo.remove("id-1");
+    await ctx.repo.remove("id-2");
+
+    expect(await ctx.repo.list()).toEqual([]);
+  });
+
   it("treats corrupt or invalid stored data as empty", async () => {
     const { storage } = createFakeStorage({ [STORAGE_KEY]: "{not json" });
     expect(await createStorageRepository(storage).list()).toEqual([]);

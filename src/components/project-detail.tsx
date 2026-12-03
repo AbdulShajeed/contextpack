@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { formatDateTime } from "@/lib/format-date";
+import { DeleteProjectButton } from "@/components/delete-project-button";
 import { ProjectNotFound } from "@/components/project-not-found";
 import { useProject } from "@/lib/projects/use-project";
 
@@ -53,6 +54,15 @@ export function ProjectDetail({ id }: { id: string }) {
         <p className="whitespace-pre-wrap rounded-2xl border border-zinc-200 bg-white p-5 text-sm leading-6 dark:border-zinc-800 dark:bg-zinc-900/50">
           {project.brief || "No brief yet."}
         </p>
+      </section>
+
+      <section aria-labelledby="danger-heading" className="flex flex-col gap-3">
+        <h2 id="danger-heading" className="text-sm font-medium">
+          Danger zone
+        </h2>
+        <div>
+          <DeleteProjectButton id={project.id} title={project.title} />
+        </div>
       </section>
     </div>
   );
