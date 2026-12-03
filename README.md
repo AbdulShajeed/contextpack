@@ -22,6 +22,10 @@ Available now:
 - App shell with navigation
 - Projects list with loading and empty states
 - Create a project with a title and brief, validated with zod
+- Project page at `/projects/[id]` showing the brief, created and updated dates, and a not-found state
+- Edit a project's title and brief, and delete a project after a confirm step
+- Notes: add, list (newest first) and delete short notes on a project
+- Instructions: a text area for standing rules that saves automatically as you type, with a character count
 - Local-first storage in the browser (`localStorage`) behind a `ProjectRepository` interface, so a database can replace it later
 - Unit tests for validation and persistence
 
@@ -29,12 +33,38 @@ Available now:
 
 - [x] Scaffold, landing page and app shell
 - [x] Projects list and create form
-- [ ] Project detail page: edit brief, instructions, decisions and notes
+- [x] Project page with edit, delete, notes and instructions
+- [ ] Decisions log on the project page
 - [ ] Context pack generator (instructions, facts, open questions)
 - [ ] Copy to clipboard and Markdown export
 - [ ] Sign-in and server-side storage
 - [ ] Deploy, polish, error states
 - [ ] Optional: send a pack to a model with your own API key
+
+## Projects, notes and instructions
+
+| Route                 | What it does                                          |
+| --------------------- | ----------------------------------------------------- |
+| `/projects`           | List of projects, newest update first                 |
+| `/projects/new`       | Create a project (title and brief)                    |
+| `/projects/[id]`      | Brief, dates, instructions, notes and the delete step |
+| `/projects/[id]/edit` | Change the title and brief                            |
+
+**Limits** (validated with zod, so the same rules apply to forms and storage):
+
+| Field        | Rule                             |
+| ------------ | -------------------------------- |
+| Title        | 1 to 80 characters, trimmed      |
+| Brief        | Up to 2000 characters, trimmed   |
+| Instructions | Up to 4000 characters            |
+| Note         | 1 to 1000 characters, trimmed    |
+
+**How it works**
+
+- `ProjectRepository.update()` validates the patch and only changes the fields you pass. An invalid edit throws and leaves the stored project unchanged.
+- Deleting a project removes its instructions and notes with it. The button asks for confirmation first.
+- Notes live inside their project. `createNotesRepository(projects)` wraps a `ProjectRepository`, so notes follow the same storage as projects.
+- The instructions editor waits 600 ms after the last keystroke, then saves. It also saves once more if you leave the page with unsaved changes.
 
 ## Tech stack
 
@@ -68,6 +98,7 @@ src/
   app/                 Routes (landing page, (app)/projects)
   components/          UI components
   lib/projects/        Types, zod schemas and the project repository
+  lib/notes/           Note schema and the per-project notes repository
 ```
 
 ## Privacy
