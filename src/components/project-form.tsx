@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { createLocalRepository } from "@/lib/projects/repository";
+import type { Project } from "@/lib/projects/types";
 import { parseNewProject, type NewProjectErrors } from "@/lib/projects/schema";
 
 const inputClass =
@@ -11,7 +12,13 @@ const inputClass =
 
 const errorClass = "text-sm text-red-600 dark:text-red-400";
 
-export function ProjectForm() {
+type ProjectFormProps = {
+  /** When set, the form edits this project instead of creating a new one. */
+  project?: Project;
+};
+
+export function ProjectForm({ project }: ProjectFormProps) {
+  const editing = Boolean(project);
   const router = useRouter();
   const [errors, setErrors] = useState<NewProjectErrors>({});
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -34,8 +41,14 @@ export function ProjectForm() {
     setSaveError(null);
     setSaving(true);
     try {
-      await createLocalRepository().create(result.data);
-      router.push("/projects");
+      const repository = createLocalRepository();
+      if (project) {
+        await repository.update(project.id, result.data);
+        router.push(`/projects/${project.id}`);
+      } else {
+        await repository.create(result.data);
+        router.push("/projects");
+      }
     } catch {
       setSaveError(
         "Could not save the project. Check that browser storage is available.",
@@ -54,6 +67,7 @@ export function ProjectForm() {
           id="title"
           name="title"
           type="text"
+          defaultValue={project?.title}
           placeholder="e.g. Pricing page redesign"
           autoComplete="off"
           aria-invalid={errors.title ? true : undefined}
@@ -75,6 +89,7 @@ export function ProjectForm() {
           id="brief"
           name="brief"
           rows={6}
+          defaultValue={project?.brief}
           placeholder="What is this project, who is it for and what does done look like?"
           aria-invalid={errors.brief ? true : undefined}
           aria-describedby={errors.brief ? "brief-error" : undefined}
@@ -103,10 +118,16 @@ export function ProjectForm() {
           disabled={saving}
           className="rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-500 disabled:opacity-60"
         >
-          {saving ? "Creating..." : "Create project"}
+          {saving
+            ? editing
+              ? "Saving..."
+              : "Creating..."
+            : editing
+              ? "Save changes"
+              : "Create project"}
         </button>
         <Link
-          href="/projects"
+          href={project ? `/projects/${project.id}` : "/projects"}
           className="rounded-full px-5 py-2.5 text-sm font-semibold text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
         >
           Cancel

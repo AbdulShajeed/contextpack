@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { newProjectSchema, projectSchema } from "./schema";
+import { newProjectSchema, projectPatchSchema, projectSchema } from "./schema";
 import type { NewProject, Project, ProjectPatch } from "./types";
 
 /**
@@ -84,12 +84,17 @@ export function createStorageRepository(
     },
 
     async update(id, patch) {
+      const validated = Object.fromEntries(
+        Object.entries(projectPatchSchema.parse(patch)).filter(
+          ([, value]) => value !== undefined,
+        ),
+      );
       const projects = read();
       const index = projects.findIndex((project) => project.id === id);
       if (index === -1) throw new Error(`Project not found: ${id}`);
       const updated: Project = {
         ...projects[index],
-        ...patch,
+        ...validated,
         updatedAt: now().toISOString(),
       };
       projects[index] = updated;

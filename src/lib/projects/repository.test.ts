@@ -5,6 +5,7 @@ import {
   type KeyValueStorage,
   type ProjectRepository,
 } from "./repository";
+import { BRIEF_MAX_LENGTH } from "./schema";
 
 function createFakeStorage(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial));
@@ -77,6 +78,44 @@ describe("createStorageRepository", () => {
     expect(updated.brief).toBe("New brief");
     expect(updated.title).toBe("A");
     expect(updated.updatedAt > created.updatedAt).toBe(true);
+  });
+
+  it("trims edited text and keeps the fields that were not changed", async () => {
+    const created = await ctx.repo.create({ title: "A", brief: "Keep me" });
+    const updated = await ctx.repo.update(created.id, { title: "  Renamed  " });
+
+    expect(updated.title).toBe("Renamed");
+    expect(updated.brief).toBe("Keep me");
+    expect(await ctx.repo.get(created.id)).toEqual(updated);
+  });
+
+  it("ignores fields that are explicitly undefined", async () => {
+    const created = await ctx.repo.create({ title: "A", brief: "Keep me" });
+    const updated = await ctx.repo.update(created.id, {
+      title: "B",
+      brief: undefined,
+    });
+
+    expect(updated.brief).toBe("Keep me");
+  });
+
+  it("rejects an invalid edit and leaves the stored project unchanged", async () => {
+    const created = await ctx.repo.create({ title: "A", brief: "Brief" });
+
+    await expect(ctx.repo.update(created.id, { title: "   " })).rejects.toThrow();
+    await expect(
+      ctx.repo.update(created.id, { brief: "x".repeat(BRIEF_MAX_LENGTH + 1) }),
+    ).rejects.toThrow();
+    expect(await ctx.repo.get(created.id)).toEqual(created);
+  });
+
+  it("only changes the project being edited", async () => {
+    await ctx.repo.create({ title: "A", brief: "" });
+    await ctx.repo.create({ title: "B", brief: "" });
+    await ctx.repo.update("id-2", { title: "B2" });
+
+    expect((await ctx.repo.get("id-1"))?.title).toBe("A");
+    expect((await ctx.repo.get("id-2"))?.title).toBe("B2");
   });
 
   it("throws when updating a project that does not exist", async () => {

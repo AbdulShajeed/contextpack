@@ -11,17 +11,33 @@ const entrySchema = z.object({
   createdAt: timestamp,
 });
 
+const titleField = z
+  .string()
+  .trim()
+  .min(1, "Give your project a title.")
+  .max(TITLE_MAX_LENGTH, `Keep the title under ${TITLE_MAX_LENGTH} characters.`);
+
+const briefField = z
+  .string()
+  .trim()
+  .max(BRIEF_MAX_LENGTH, `Keep the brief under ${BRIEF_MAX_LENGTH} characters.`);
+
 /** Validates user input when creating a project. Trims surrounding space. */
 export const newProjectSchema = z.object({
-  title: z
-    .string()
-    .trim()
-    .min(1, "Give your project a title.")
-    .max(TITLE_MAX_LENGTH, `Keep the title under ${TITLE_MAX_LENGTH} characters.`),
-  brief: z
-    .string()
-    .trim()
-    .max(BRIEF_MAX_LENGTH, `Keep the brief under ${BRIEF_MAX_LENGTH} characters.`),
+  title: titleField,
+  brief: briefField,
+});
+
+/**
+ * Validates a partial update. Fields that are present follow the same rules as
+ * when creating a project; fields that are left out are not touched.
+ */
+export const projectPatchSchema = z.object({
+  title: titleField.optional(),
+  brief: briefField.optional(),
+  instructions: z.string().optional(),
+  decisions: z.array(entrySchema).optional(),
+  notes: z.array(entrySchema).optional(),
 });
 
 /** Validates a stored project, used to ignore corrupt data in storage. */

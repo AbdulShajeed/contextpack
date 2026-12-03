@@ -2,25 +2,8 @@
 
 import Link from "next/link";
 import { formatDateTime } from "@/lib/format-date";
+import { ProjectNotFound } from "@/components/project-not-found";
 import { useProject } from "@/lib/projects/use-project";
-
-function NotFound() {
-  return (
-    <div className="flex flex-col items-center rounded-2xl border border-dashed border-zinc-300 px-6 py-16 text-center dark:border-zinc-700">
-      <h1 className="text-lg font-semibold">Project not found</h1>
-      <p className="mt-2 max-w-sm text-sm leading-6 text-zinc-600 dark:text-zinc-400">
-        It may have been deleted, or it was saved in a different browser.
-        Projects are stored locally for now.
-      </p>
-      <Link
-        href="/projects"
-        className="mt-6 rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-500"
-      >
-        Back to projects
-      </Link>
-    </div>
-  );
-}
 
 export function ProjectDetail({ id }: { id: string }) {
   const state = useProject(id);
@@ -34,7 +17,7 @@ export function ProjectDetail({ id }: { id: string }) {
     );
   }
 
-  if (state.status === "not-found") return <NotFound />;
+  if (state.status === "not-found") return <ProjectNotFound />;
 
   const { project } = state;
   return (
@@ -46,9 +29,17 @@ export function ProjectDetail({ id }: { id: string }) {
         >
           &larr; All projects
         </Link>
-        <h1 className="mt-3 text-2xl font-semibold tracking-tight">
-          {project.title}
-        </h1>
+        <div className="mt-3 flex items-start justify-between gap-4">
+          <h1 className="text-2xl font-semibold tracking-tight">
+            {project.title}
+          </h1>
+          <Link
+            href={`/projects/${project.id}/edit`}
+            className="shrink-0 rounded-full border border-zinc-300 px-4 py-2 text-sm font-semibold transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"
+          >
+            Edit
+          </Link>
+        </div>
         <p className="mt-2 text-xs text-zinc-500">
           Created {formatDateTime(project.createdAt)} &middot; Updated{" "}
           {formatDateTime(project.updatedAt)}
