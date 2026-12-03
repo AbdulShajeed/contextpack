@@ -58,7 +58,14 @@ export function ProjectList() {
           key={project.id}
           className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/50"
         >
-          <h2 className="font-semibold">{project.title}</h2>
+          <h2 className="font-semibold">
+            <Link
+              href={`/projects/${project.id}`}
+              className="transition-colors hover:text-indigo-500"
+            >
+              {project.title}
+            </Link>
+          </h2>
           <p className="mt-2 line-clamp-2 text-sm leading-6 text-zinc-600 dark:text-zinc-400">
             {project.brief || "No brief yet."}
           </p>

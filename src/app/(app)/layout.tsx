@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { AppNav } from "@/components/app-nav";
 
 export default function AppLayout({
@@ -13,7 +14,9 @@ export default function AppLayout({
           <Link href="/" className="text-lg font-semibold tracking-tight">
             Context<span className="text-indigo-500">pack</span>
           </Link>
-          <AppNav />
+          <Suspense fallback={<nav aria-label="Main" className="h-9" />}>
+            <AppNav />
+          </Suspense>
         </div>
       </header>
       <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
