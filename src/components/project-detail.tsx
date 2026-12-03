@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { formatDateTime } from "@/lib/format-date";
 import { DeleteProjectButton } from "@/components/delete-project-button";
+import { NotesPanel } from "@/components/notes-panel";
 import { ProjectNotFound } from "@/components/project-not-found";
 import { useProject } from "@/lib/projects/use-project";
 
@@ -55,6 +56,8 @@ export function ProjectDetail({ id }: { id: string }) {
           {project.brief || "No brief yet."}
         </p>
       </section>
+
+      <NotesPanel projectId={project.id} />
 
       <section aria-labelledby="danger-heading" className="flex flex-col gap-3">
         <h2 id="danger-heading" className="text-sm font-medium">
