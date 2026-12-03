@@ -5,7 +5,7 @@ import {
   type KeyValueStorage,
   type ProjectRepository,
 } from "./repository";
-import { BRIEF_MAX_LENGTH } from "./schema";
+import { BRIEF_MAX_LENGTH, INSTRUCTIONS_MAX_LENGTH } from "./schema";
 
 function createFakeStorage(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial));
@@ -107,6 +107,30 @@ describe("createStorageRepository", () => {
       ctx.repo.update(created.id, { brief: "x".repeat(BRIEF_MAX_LENGTH + 1) }),
     ).rejects.toThrow();
     expect(await ctx.repo.get(created.id)).toEqual(created);
+  });
+
+  it("saves instructions as written, including line breaks", async () => {
+    const created = await ctx.repo.create({ title: "A", brief: "" });
+    const instructions = "Answer in plain English.\n- No jargon\n- Short replies";
+    const updated = await ctx.repo.update(created.id, { instructions });
+
+    expect(updated.instructions).toBe(instructions);
+    expect((await ctx.repo.get(created.id))?.instructions).toBe(instructions);
+  });
+
+  it("rejects instructions over the maximum length", async () => {
+    const created = await ctx.repo.create({ title: "A", brief: "" });
+
+    await expect(
+      ctx.repo.update(created.id, {
+        instructions: "x".repeat(INSTRUCTIONS_MAX_LENGTH + 1),
+      }),
+    ).rejects.toThrow();
+    await expect(
+      ctx.repo.update(created.id, {
+        instructions: "x".repeat(INSTRUCTIONS_MAX_LENGTH),
+      }),
+    ).resolves.toBeDefined();
   });
 
   it("only changes the project being edited", async () => {

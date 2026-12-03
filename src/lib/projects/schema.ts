@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const TITLE_MAX_LENGTH = 80;
 export const BRIEF_MAX_LENGTH = 2000;
+export const INSTRUCTIONS_MAX_LENGTH = 4000;
 
 const timestamp = z.string().min(1);
 
@@ -35,7 +36,13 @@ export const newProjectSchema = z.object({
 export const projectPatchSchema = z.object({
   title: titleField.optional(),
   brief: briefField.optional(),
-  instructions: z.string().optional(),
+  instructions: z
+    .string()
+    .max(
+      INSTRUCTIONS_MAX_LENGTH,
+      `Keep the instructions under ${INSTRUCTIONS_MAX_LENGTH} characters.`,
+    )
+    .optional(),
   decisions: z.array(entrySchema).optional(),
   notes: z.array(entrySchema).optional(),
 });

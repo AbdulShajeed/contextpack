@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { formatDateTime } from "@/lib/format-date";
 import { DeleteProjectButton } from "@/components/delete-project-button";
+import { InstructionsEditor } from "@/components/instructions-editor";
 import { NotesPanel } from "@/components/notes-panel";
 import { ProjectNotFound } from "@/components/project-not-found";
 import { useProject } from "@/lib/projects/use-project";
@@ -56,6 +57,11 @@ export function ProjectDetail({ id }: { id: string }) {
           {project.brief || "No brief yet."}
         </p>
       </section>
+
+      <InstructionsEditor
+        projectId={project.id}
+        initialValue={project.instructions}
+      />
 
       <NotesPanel projectId={project.id} />
 
