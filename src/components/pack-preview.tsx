@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
+import { CopyPackButton } from "@/components/copy-pack-button";
 import { ProjectNotFound } from "@/components/project-not-found";
 import { generatePack } from "@/lib/pack/generate";
+import { packToMarkdown } from "@/lib/pack/markdown";
 import { useProject } from "@/lib/projects/use-project";
 
 function PackSection({
@@ -29,6 +31,7 @@ export function PackPreview({ id }: { id: string }) {
   const state = useProject(id);
   const project = state.status === "ready" ? state.project : null;
   const pack = useMemo(() => (project ? generatePack(project) : null), [project]);
+  const markdown = useMemo(() => (pack ? packToMarkdown(pack) : null), [pack]);
 
   if (state.status === "loading") {
     return (
@@ -39,7 +42,7 @@ export function PackPreview({ id }: { id: string }) {
     );
   }
 
-  if (state.status === "not-found" || !pack) return <ProjectNotFound />;
+  if (state.status === "not-found" || !pack || markdown === null) return <ProjectNotFound />;
 
   return (
     <div className="flex flex-col gap-8">
@@ -57,6 +60,10 @@ export function PackPreview({ id }: { id: string }) {
           Built from the brief, instructions, decisions and open questions of{" "}
           {pack.title}. Paste it at the start of a chat with any AI model.
         </p>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <CopyPackButton text={markdown} />
       </div>
 
       <PackSection id="prompt-heading" title="System prompt">
