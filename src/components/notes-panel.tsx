@@ -88,6 +88,10 @@ export function NotesPanel({ projectId }: { projectId: string }) {
             {error}
           </p>
         )}
+        <p className="text-xs text-zinc-500">
+          Start a note with <code>Q:</code> or <code>?</code> to mark it as an
+          open question for the context pack.
+        </p>
         <div className="flex items-center justify-between">
           <span className="text-xs text-zinc-500">
             {text.length}/{NOTE_MAX_LENGTH}

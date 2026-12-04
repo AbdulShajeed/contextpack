@@ -1,4 +1,5 @@
 import type { Project } from "@/lib/projects/types";
+import { collectOpenQuestions } from "./questions";
 
 /** The parts of a project that go into a context pack. */
 export type PackSource = Pick<
@@ -12,6 +13,8 @@ export type Pack = {
   systemPrompt: string;
   /** Short, scannable facts: the project, its goal and what is decided. */
   keyFacts: string[];
+  /** Questions still open, taken from notes marked "Q:" or "?". */
+  openQuestions: string[];
 };
 
 const GOAL_MAX_LENGTH = 200;
@@ -39,6 +42,7 @@ export function generatePack(source: PackSource): Pack {
   const decisions = source.decisions
     .map((decision) => decision.text.trim())
     .filter(Boolean);
+  const openQuestions = collectOpenQuestions(source.notes);
 
   const sections = [
     `You are helping me with a project called "${title}". Use the context below in every answer.`,
@@ -55,10 +59,18 @@ export function generatePack(source: PackSource): Pack {
       ),
     );
   }
+  if (openQuestions.length > 0) {
+    sections.push(
+      section(
+        "Open questions (help me answer these when relevant):",
+        openQuestions.map((text) => `- ${text}`).join("\n"),
+      ),
+    );
+  }
 
   const keyFacts = [`Project: ${title}`];
   if (brief) keyFacts.push(`Goal: ${summarizeBrief(brief)}`);
   for (const text of decisions) keyFacts.push(`Decided: ${text}`);
 
-  return { title, systemPrompt: sections.join("\n\n"), keyFacts };
+  return { title, systemPrompt: sections.join("\n\n"), keyFacts, openQuestions };
 }
