@@ -37,12 +37,20 @@ export function ProjectDetail({ id }: { id: string }) {
           <h1 className="text-2xl font-semibold tracking-tight">
             {project.title}
           </h1>
-          <Link
-            href={`/projects/${project.id}/edit`}
-            className="shrink-0 rounded-full border border-zinc-300 px-4 py-2 text-sm font-semibold transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"
-          >
-            Edit
-          </Link>
+          <div className="flex shrink-0 gap-2">
+            <Link
+              href={`/projects/${project.id}/pack`}
+              className="rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-500"
+            >
+              Context pack
+            </Link>
+            <Link
+              href={`/projects/${project.id}/edit`}
+              className="rounded-full border border-zinc-300 px-4 py-2 text-sm font-semibold transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"
+            >
+              Edit
+            </Link>
+          </div>
         </div>
         <p className="mt-2 text-xs text-zinc-500">
           Created {formatDateTime(project.createdAt)} &middot; Updated{" "}
