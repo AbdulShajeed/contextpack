@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { CopyPackButton } from "@/components/copy-pack-button";
+import { DownloadPackButton } from "@/components/download-pack-button";
 import { ProjectNotFound } from "@/components/project-not-found";
+import { packFilename } from "@/lib/pack/filename";
 import { generatePack } from "@/lib/pack/generate";
 import { packToMarkdown } from "@/lib/pack/markdown";
 import { useProject } from "@/lib/projects/use-project";
@@ -64,6 +66,10 @@ export function PackPreview({ id }: { id: string }) {
 
       <div className="flex flex-wrap gap-2">
         <CopyPackButton text={markdown} />
+        <DownloadPackButton
+          markdown={markdown}
+          filename={packFilename(pack.title)}
+        />
       </div>
 
       <PackSection id="prompt-heading" title="System prompt">
