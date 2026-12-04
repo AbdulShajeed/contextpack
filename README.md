@@ -26,6 +26,8 @@ Available now:
 - Edit a project's title and brief, and delete a project after a confirm step
 - Notes: add, list (newest first) and delete short notes on a project
 - Instructions: a text area for standing rules that saves automatically as you type, with a character count
+- Decisions log: add, edit and remove decisions on the project page
+- Context pack: a system prompt, key facts and open questions built from the project, with a preview page, copy to clipboard and Markdown download
 - Local-first storage in the browser (`localStorage`) behind a `ProjectRepository` interface, so a database can replace it later
 - Unit tests for validation and persistence
 
@@ -34,9 +36,9 @@ Available now:
 - [x] Scaffold, landing page and app shell
 - [x] Projects list and create form
 - [x] Project page with edit, delete, notes and instructions
-- [ ] Decisions log on the project page
-- [ ] Context pack generator (instructions, facts, open questions)
-- [ ] Copy to clipboard and Markdown export
+- [x] Decisions log on the project page
+- [x] Context pack generator (instructions, facts, open questions)
+- [x] Copy to clipboard and Markdown export
 - [ ] Sign-in and server-side storage
 - [ ] Deploy, polish, error states
 - [ ] Optional: send a pack to a model with your own API key
@@ -49,6 +51,7 @@ Available now:
 | `/projects/new`       | Create a project (title and brief)                    |
 | `/projects/[id]`      | Brief, dates, instructions, notes and the delete step |
 | `/projects/[id]/edit` | Change the title and brief                            |
+| `/projects/[id]/pack` | Context pack preview, copy and download               |
 
 **Limits** (validated with zod, so the same rules apply to forms and storage):
 
@@ -58,6 +61,7 @@ Available now:
 | Brief        | Up to 2000 characters, trimmed   |
 | Instructions | Up to 4000 characters            |
 | Note         | 1 to 1000 characters, trimmed    |
+| Decision     | 1 to 500 characters, trimmed     |
 
 **How it works**
 
@@ -65,6 +69,34 @@ Available now:
 - Deleting a project removes its instructions and notes with it. The button asks for confirmation first.
 - Notes live inside their project. `createNotesRepository(projects)` wraps a `ProjectRepository`, so notes follow the same storage as projects.
 - The instructions editor waits 600 ms after the last keystroke, then saves. It also saves once more if you leave the page with unsaved changes.
+
+## Decisions and context packs
+
+### Decisions
+
+Record what is already settled, such as "We use localStorage until accounts exist". The **Decisions** panel on the project page lets you add, edit and remove decisions. The newest one is shown first, and editing keeps the original date. `createDecisionsRepository(projects)` works like the notes repository and stores decisions inside the project.
+
+### Open questions
+
+Notes double as open questions. Start a note with `Q:`, `Question:` or `?` (any case) and it goes into the pack as an open question, without the marker. Other notes stay private to the project page.
+
+### Context packs
+
+Open **Context pack** on a project to see the pack. `generatePack(project)` returns:
+
+| Part             | Contents                                                                              |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| `systemPrompt`   | Intro, brief, standing instructions, decisions and open questions, in that order      |
+| `keyFacts`       | `Project:`, `Goal:` (first sentence of the brief) and one `Decided:` line per decision |
+| `openQuestions`  | Questions from marked notes, oldest first                                             |
+
+Empty parts are left out, so a brand-new project still gives a clean one-line prompt.
+
+### Export
+
+- **Copy as Markdown** puts the pack on the clipboard and shows "Copied" for two seconds.
+- **Download .md** saves it as `<project-title>-context-pack.md`.
+- `packToMarkdown(pack)` writes a `# Context pack` title, the system prompt in a code block (the fence grows if the prompt contains backticks), then Key facts and Open questions lists.
 
 ## Tech stack
 
@@ -99,6 +131,8 @@ src/
   components/          UI components
   lib/projects/        Types, zod schemas and the project repository
   lib/notes/           Note schema and the per-project notes repository
+  lib/decisions/       Decision schema and the per-project decisions repository
+  lib/pack/            Pack generator, open questions, Markdown export, file names
 ```
 
 ## Privacy
