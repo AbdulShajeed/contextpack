@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { formatDateTime } from "@/lib/format-date";
+import { DecisionsPanel } from "@/components/decisions-panel";
 import { DeleteProjectButton } from "@/components/delete-project-button";
 import { InstructionsEditor } from "@/components/instructions-editor";
 import { NotesPanel } from "@/components/notes-panel";
@@ -62,6 +63,8 @@ export function ProjectDetail({ id }: { id: string }) {
         projectId={project.id}
         initialValue={project.instructions}
       />
+
+      <DecisionsPanel projectId={project.id} />
 
       <NotesPanel projectId={project.id} />
 
