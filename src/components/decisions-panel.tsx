@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { DecisionsIcon, EmptyState } from "@/components/empty-state";
+import { PanelSkeleton } from "@/components/skeleton";
 import { formatDateTime } from "@/lib/format-date";
 import { createDecisionsRepository } from "@/lib/decisions/repository";
 import { DECISION_MAX_LENGTH, parseDecisionText } from "@/lib/decisions/schema";
@@ -147,10 +148,7 @@ export function DecisionsPanel({ projectId }: { projectId: string }) {
       </form>
 
       {decisions === null ? (
-        <div
-          aria-busy
-          className="h-16 animate-pulse rounded-2xl bg-zinc-200 dark:bg-zinc-800"
-        />
+        <PanelSkeleton label="Loading decisions" />
       ) : decisions.length === 0 ? (
         <EmptyState icon={<DecisionsIcon />} title="No decisions yet" titleAs="h3">
           <p>

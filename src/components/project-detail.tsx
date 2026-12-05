@@ -7,18 +7,14 @@ import { DeleteProjectButton } from "@/components/delete-project-button";
 import { InstructionsEditor } from "@/components/instructions-editor";
 import { NotesPanel } from "@/components/notes-panel";
 import { ProjectNotFound } from "@/components/project-not-found";
+import { ProjectDetailSkeleton } from "@/components/skeleton";
 import { useProject } from "@/lib/projects/use-project";
 
 export function ProjectDetail({ id }: { id: string }) {
   const state = useProject(id);
 
   if (state.status === "loading") {
-    return (
-      <div aria-busy className="flex flex-col gap-4">
-        <div className="h-8 w-1/2 animate-pulse rounded-lg bg-zinc-200 dark:bg-zinc-800" />
-        <div className="h-24 animate-pulse rounded-2xl bg-zinc-200 dark:bg-zinc-800" />
-      </div>
-    );
+    return <ProjectDetailSkeleton />;
   }
 
   if (state.status === "not-found") return <ProjectNotFound />;

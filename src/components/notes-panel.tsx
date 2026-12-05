@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { EmptyState, NotesIcon } from "@/components/empty-state";
+import { PanelSkeleton } from "@/components/skeleton";
 import { formatDateTime } from "@/lib/format-date";
 import { createNotesRepository } from "@/lib/notes/repository";
 import { NOTE_MAX_LENGTH, parseNewNote } from "@/lib/notes/schema";
@@ -107,10 +108,7 @@ export function NotesPanel({ projectId }: { projectId: string }) {
       </form>
 
       {notes === null ? (
-        <div
-          aria-busy
-          className="h-16 animate-pulse rounded-2xl bg-zinc-200 dark:bg-zinc-800"
-        />
+        <PanelSkeleton label="Loading notes" />
       ) : notes.length === 0 ? (
         <EmptyState icon={<NotesIcon />} title="No notes yet" titleAs="h3">
           <p>

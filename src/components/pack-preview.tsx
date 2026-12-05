@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { CopyPackButton } from "@/components/copy-pack-button";
 import { DownloadPackButton } from "@/components/download-pack-button";
 import { ProjectNotFound } from "@/components/project-not-found";
+import { PackPreviewSkeleton } from "@/components/skeleton";
 import { packFilename } from "@/lib/pack/filename";
 import { generatePack } from "@/lib/pack/generate";
 import { packToMarkdown } from "@/lib/pack/markdown";
@@ -36,12 +37,7 @@ export function PackPreview({ id }: { id: string }) {
   const markdown = useMemo(() => (pack ? packToMarkdown(pack) : null), [pack]);
 
   if (state.status === "loading") {
-    return (
-      <div aria-busy className="flex flex-col gap-4">
-        <div className="h-8 w-1/2 animate-pulse rounded-lg bg-zinc-200 dark:bg-zinc-800" />
-        <div className="h-40 animate-pulse rounded-2xl bg-zinc-200 dark:bg-zinc-800" />
-      </div>
-    );
+    return <PackPreviewSkeleton />;
   }
 
   if (state.status === "not-found" || !pack || markdown === null) return <ProjectNotFound />;

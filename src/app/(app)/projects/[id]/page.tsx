@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { ProjectDetail } from "@/components/project-detail";
+import { ProjectDetailSkeleton } from "@/components/skeleton";
 
 export const metadata = { title: "Project | Contextpack" };
 
@@ -14,14 +15,7 @@ export default function ProjectPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense
-      fallback={
-        <div
-          aria-busy
-          className="h-24 animate-pulse rounded-2xl bg-zinc-200 dark:bg-zinc-800"
-        />
-      }
-    >
+    <Suspense fallback={<ProjectDetailSkeleton />}>
       <ProjectContent params={params} />
     </Suspense>
   );

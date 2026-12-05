@@ -5,6 +5,7 @@ import {
   EmptyState,
   ProjectsIcon,
 } from "@/components/empty-state";
+import { ProjectListSkeleton } from "@/components/skeleton";
 import { useProjects } from "@/lib/projects/use-projects";
 
 const dateFormat = new Intl.DateTimeFormat("en", {
@@ -44,16 +45,7 @@ export function ProjectList() {
   const state = useProjects();
 
   if (state.status === "loading") {
-    return (
-      <div aria-busy className="grid gap-4 sm:grid-cols-2">
-        {[0, 1].map((key) => (
-          <div
-            key={key}
-            className="h-28 animate-pulse rounded-2xl bg-zinc-200 dark:bg-zinc-800"
-          />
-        ))}
-      </div>
-    );
+    return <ProjectListSkeleton />;
   }
 
   if (state.projects.length === 0) return <ProjectsEmptyState />;

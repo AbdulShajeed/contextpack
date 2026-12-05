@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { PackPreview } from "@/components/pack-preview";
+import { PackPreviewSkeleton } from "@/components/skeleton";
 
 export const metadata = { title: "Context pack | Contextpack" };
 
@@ -14,14 +15,7 @@ export default function PackPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense
-      fallback={
-        <div
-          aria-busy
-          className="h-24 animate-pulse rounded-2xl bg-zinc-200 dark:bg-zinc-800"
-        />
-      }
-    >
+    <Suspense fallback={<PackPreviewSkeleton />}>
       <PackContent params={params} />
     </Suspense>
   );
