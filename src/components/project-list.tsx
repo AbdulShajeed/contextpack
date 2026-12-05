@@ -1,6 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import {
+  EmptyState,
+  ProjectsIcon,
+} from "@/components/empty-state";
 import { useProjects } from "@/lib/projects/use-projects";
 
 const dateFormat = new Intl.DateTimeFormat("en", {
@@ -9,27 +13,30 @@ const dateFormat = new Intl.DateTimeFormat("en", {
   year: "numeric",
 });
 
-function EmptyState() {
+function ProjectsEmptyState() {
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-dashed border-zinc-300 px-6 py-16 text-center dark:border-zinc-700">
-      <div
-        aria-hidden
-        className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-500/10 text-xl text-indigo-500"
-      >
-        +
-      </div>
-      <h2 className="mt-4 text-lg font-semibold">No projects yet</h2>
-      <p className="mt-2 max-w-sm text-sm leading-6 text-zinc-600 dark:text-zinc-400">
+    <EmptyState
+      icon={<ProjectsIcon />}
+      title="No projects yet"
+      action={
+        <Link
+          href="/projects/new"
+          className="mt-6 rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-500"
+        >
+          Create your first project
+        </Link>
+      }
+    >
+      <p>
         A project holds the brief, decisions, instructions and notes you want
-        any AI model to know. Your projects will show up here.
+        any AI model to know.
       </p>
-      <Link
-        href="/projects/new"
-        className="mt-6 rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-500"
-      >
-        Create your first project
-      </Link>
-    </div>
+      <ol className="mt-4 space-y-1 text-left">
+        <li>1. Write a short brief for the work.</li>
+        <li>2. Add standing instructions and decisions.</li>
+        <li>3. Export a context pack and paste it into any model.</li>
+      </ol>
+    </EmptyState>
   );
 }
 
@@ -49,7 +56,7 @@ export function ProjectList() {
     );
   }
 
-  if (state.projects.length === 0) return <EmptyState />;
+  if (state.projects.length === 0) return <ProjectsEmptyState />;
 
   return (
     <ul className="grid gap-4 sm:grid-cols-2">

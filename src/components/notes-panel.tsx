@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { EmptyState, NotesIcon } from "@/components/empty-state";
 import { formatDateTime } from "@/lib/format-date";
 import { createNotesRepository } from "@/lib/notes/repository";
 import { NOTE_MAX_LENGTH, parseNewNote } from "@/lib/notes/schema";
@@ -111,9 +112,16 @@ export function NotesPanel({ projectId }: { projectId: string }) {
           className="h-16 animate-pulse rounded-2xl bg-zinc-200 dark:bg-zinc-800"
         />
       ) : notes.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-zinc-300 px-5 py-6 text-center text-sm text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
-          No notes yet. Add the first one above.
-        </p>
+        <EmptyState icon={<NotesIcon />} title="No notes yet" titleAs="h3">
+          <p>
+            Jot down constraints, reminders, or anything the model keeps
+            forgetting. Add the first one above.
+          </p>
+          <p className="mt-3">
+            Start a note with <code>Q:</code> or <code>?</code> and it will show
+            up as an open question in the context pack.
+          </p>
+        </EmptyState>
       ) : (
         <ul className="flex flex-col gap-3">
           {notes.map((note) => (

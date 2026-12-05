@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { DecisionsIcon, EmptyState } from "@/components/empty-state";
 import { formatDateTime } from "@/lib/format-date";
 import { createDecisionsRepository } from "@/lib/decisions/repository";
 import { DECISION_MAX_LENGTH, parseDecisionText } from "@/lib/decisions/schema";
@@ -151,9 +152,16 @@ export function DecisionsPanel({ projectId }: { projectId: string }) {
           className="h-16 animate-pulse rounded-2xl bg-zinc-200 dark:bg-zinc-800"
         />
       ) : decisions.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-zinc-300 px-5 py-6 text-center text-sm text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
-          No decisions yet. Record the first one above.
-        </p>
+        <EmptyState icon={<DecisionsIcon />} title="No decisions yet" titleAs="h3">
+          <p>
+            Record what is already settled so the model does not reopen it. Add
+            the first one above.
+          </p>
+          <p className="mt-3">
+            Each decision becomes a <code>Decided:</code> line in the context
+            pack.
+          </p>
+        </EmptyState>
       ) : (
         <ul className="flex flex-col gap-3">
           {decisions.map((decision) => (
