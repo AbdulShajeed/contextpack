@@ -13,6 +13,8 @@ export interface ProjectRepository {
   create(input: NewProject): Promise<Project>;
   update(id: string, patch: ProjectPatch): Promise<Project>;
   remove(id: string): Promise<void>;
+  /** Overwrites storage with the given projects. Used to restore a backup. */
+  replaceAll(projects: Project[]): Promise<void>;
 }
 
 /** Minimal slice of the Web Storage API, so it can be faked in tests. */
@@ -104,6 +106,10 @@ export function createStorageRepository(
 
     async remove(id) {
       write(read().filter((project) => project.id !== id));
+    },
+
+    async replaceAll(projects) {
+      write(z.array(projectSchema).parse(projects));
     },
   };
 }
