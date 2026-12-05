@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { projectSchema } from "@/lib/projects/schema";
+import { projectSchema } from "../projects/schema";
 
 export const BACKUP_FORMAT = "contextpack-backup";
 export const BACKUP_VERSION = 1;

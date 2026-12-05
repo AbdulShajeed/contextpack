@@ -1,4 +1,4 @@
-import type { ProjectRepository } from "@/lib/projects/repository";
+import type { ProjectRepository } from "../projects/repository";
 import type { BackupFile } from "./schema";
 
 /**

@@ -1,4 +1,4 @@
-import type { Project } from "@/lib/projects/types";
+import type { Project } from "../projects/types";
 import {
   BACKUP_FORMAT,
   BACKUP_VERSION,
