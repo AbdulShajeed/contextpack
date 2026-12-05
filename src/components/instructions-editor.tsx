@@ -59,9 +59,10 @@ export function InstructionsEditor({
   return (
     <section aria-labelledby="instructions-heading" className="flex flex-col gap-2">
       <h2 id="instructions-heading" className="text-sm font-medium">
-        Instructions
+        <label htmlFor="instructions-text">Instructions</label>
       </h2>
       <textarea
+        id="instructions-text"
         value={value}
         rows={8}
         maxLength={INSTRUCTIONS_MAX_LENGTH}

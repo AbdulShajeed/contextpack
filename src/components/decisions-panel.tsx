@@ -175,8 +175,15 @@ export function DecisionsPanel({ projectId }: { projectId: string }) {
                   <textarea
                     id="decision-edit"
                     rows={2}
+                    autoFocus
                     value={editText}
                     onChange={(event) => setEditText(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape") {
+                        event.preventDefault();
+                        cancelEdit();
+                      }
+                    }}
                     aria-invalid={editError ? true : undefined}
                     aria-describedby={editError ? "decision-edit-error" : undefined}
                     className={fieldClass}
@@ -216,7 +223,7 @@ export function DecisionsPanel({ projectId }: { projectId: string }) {
                     <button
                       type="button"
                       onClick={() => startEdit(decision)}
-                      aria-label="Edit decision"
+                      aria-label={`Edit decision: ${decision.text.slice(0, 40)}`}
                       className={smallButtonClass}
                     >
                       Edit
@@ -224,7 +231,7 @@ export function DecisionsPanel({ projectId }: { projectId: string }) {
                     <button
                       type="button"
                       onClick={() => handleRemove(decision.id)}
-                      aria-label="Remove decision"
+                      aria-label={`Remove decision: ${decision.text.slice(0, 40)}`}
                       className={`${smallButtonClass} hover:text-red-600`}
                     >
                       Remove

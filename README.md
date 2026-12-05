@@ -20,16 +20,18 @@ Available now:
 
 - Landing page explaining the problem and the product
 - App shell with navigation
-- Projects list with loading and empty states
+- Projects list with loading placeholders and a friendly empty state
 - Create a project with a title and brief, validated with zod
 - Project page at `/projects/[id]` showing the brief, created and updated dates, and a not-found state
 - Edit a project's title and brief, and delete a project after a confirm step
-- Notes: add, list (newest first) and delete short notes on a project
+- Notes: add, list (newest first) and delete short notes on a project, with a tip on marking open questions
 - Instructions: a text area for standing rules that saves automatically as you type, with a character count
 - Decisions log: add, edit and remove decisions on the project page
 - Context pack: a system prompt, key facts and open questions built from the project, with a preview page, copy to clipboard and Markdown download
+- Backup and restore: download every project as a JSON file, or replace what is in this browser from a previous backup (the file is validated before anything is overwritten)
+- Loading placeholders that match the page layout, plus an error page and a not-found page
 - Local-first storage in the browser (`localStorage`) behind a `ProjectRepository` interface, so a database can replace it later
-- Unit tests for validation and persistence
+- Unit tests for validation, persistence and backup files
 
 ## Roadmap
 
@@ -40,7 +42,8 @@ Available now:
 - [x] Context pack generator (instructions, facts, open questions)
 - [x] Copy to clipboard and Markdown export
 - [ ] Sign-in and server-side storage
-- [ ] Deploy, polish, error states
+- [x] Polish: empty states, loading placeholders, error and not-found pages, backup and restore
+- [ ] Deploy
 - [ ] Optional: send a pack to a model with your own API key
 
 ## Projects, notes and instructions
@@ -69,6 +72,14 @@ Available now:
 - Deleting a project removes its instructions and notes with it. The button asks for confirmation first.
 - Notes live inside their project. `createNotesRepository(projects)` wraps a `ProjectRepository`, so notes follow the same storage as projects.
 - The instructions editor waits 600 ms after the last keystroke, then saves. It also saves once more if you leave the page with unsaved changes.
+
+## Backup and restore
+
+Projects live in this browser, so a backup is the way to move them or keep a copy. On the projects page:
+
+- **Download backup** saves a `contextpack-backup-YYYY-MM-DD.json` file of every project, including briefs, instructions, decisions and notes.
+- **Restore from file** asks you to confirm, then replaces everything stored in this browser with the projects in the file. Download a backup first if you want to keep what you have.
+- `parseBackupJson(text)` checks the file before a restore. The format is `{ format: "contextpack-backup", version: 1, exportedAt, projects }`. Invalid JSON, a different format, a newer version, or a damaged project is rejected and storage is left unchanged.
 
 ## Decisions and context packs
 
@@ -133,8 +144,17 @@ src/
   lib/notes/           Note schema and the per-project notes repository
   lib/decisions/       Decision schema and the per-project decisions repository
   lib/pack/            Pack generator, open questions, Markdown export, file names
+  lib/backup/          Backup file schema, export, restore and tests
 ```
+
+## Accessibility
+
+- A "Skip to content" link is the first focusable control on every page.
+- Buttons, links and dialogs show a clear focus ring when you tab to them.
+- Delete and restore confirmations can be dismissed with Escape, and the dialog is focused when it opens.
+- Loading placeholders use `role="status"` and a text label for assistive tech. Animations are reduced when the OS asks for less motion.
+- Icon-only or repeated actions (delete note, edit or remove a decision) have a unique accessible name.
 
 ## Privacy
 
-Everything is stored in your browser for now. There are no accounts, no servers and no API keys.
+Everything is stored in your browser for now. There are no accounts, no servers and no API keys. Backup files are written to your computer and are never uploaded.

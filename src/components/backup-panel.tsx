@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { downloadBackup } from "@/lib/backup/export";
 import { restoreBackup } from "@/lib/backup/restore";
 import {
@@ -25,10 +25,24 @@ export function BackupPanel({
   onRestored: () => void;
 }) {
   const fileInput = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const [pending, setPending] = useState<BackupFile | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [restoring, setRestoring] = useState(false);
+
+  useEffect(() => {
+    if (pending) dialogRef.current?.focus();
+  }, [pending]);
+
+  useEffect(() => {
+    if (!pending) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape" && !restoring) setPending(null);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [pending, restoring]);
 
   function handleDownload() {
     setError(null);
@@ -149,15 +163,21 @@ export function BackupPanel({
 
       {pending && (
         <div
+          ref={dialogRef}
           role="alertdialog"
+          tabIndex={-1}
           aria-labelledby="restore-title"
+          aria-describedby="restore-description"
           className="flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/30"
         >
-          <p id="restore-title" className="text-sm leading-6">
+          <p id="restore-title" className="text-sm font-medium">
             Restore {pendingCount}{" "}
-            {pendingCount === 1 ? "project" : "projects"} from this file? This
-            will replace every project currently stored in this browser. Download
-            a backup first if you want to keep what you have.
+            {pendingCount === 1 ? "project" : "projects"} from this file?
+          </p>
+          <p id="restore-description" className="text-sm leading-6">
+            This will replace every project currently stored in this browser.
+            Download a backup first if you want to keep what you have. Press
+            Escape to cancel.
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <button

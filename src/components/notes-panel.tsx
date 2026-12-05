@@ -138,7 +138,7 @@ export function NotesPanel({ projectId }: { projectId: string }) {
               <button
                 type="button"
                 onClick={() => handleRemove(note.id)}
-                aria-label="Delete note"
+                aria-label={`Delete note: ${note.text.slice(0, 40)}`}
                 className="shrink-0 rounded-full px-3 py-1 text-xs font-semibold text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-red-600 dark:text-zinc-400 dark:hover:bg-zinc-800"
               >
                 Delete

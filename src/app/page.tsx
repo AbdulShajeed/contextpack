@@ -48,7 +48,7 @@ export default function Home() {
         </Link>
       </header>
 
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <section className="mx-auto max-w-3xl px-6 pb-20 pt-16 text-center sm:pt-24">
           <p className="mb-4 inline-block rounded-full bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-600 dark:text-indigo-400">
             Works with ChatGPT, Claude, Gemini and anything else

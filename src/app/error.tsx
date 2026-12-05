@@ -25,7 +25,7 @@ export default function ErrorPage({
           Context<span className="text-indigo-500">pack</span>
         </Link>
       </header>
-      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center px-6 py-16 text-center">
+      <main id="main-content" className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center px-6 py-16 text-center">
         <p className="text-sm font-medium text-indigo-500">Something went wrong</p>
         <h1 className="mt-3 text-2xl font-semibold tracking-tight">
           This page could not be loaded
@@ -49,7 +49,7 @@ export default function ErrorPage({
             Back to projects
           </Link>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

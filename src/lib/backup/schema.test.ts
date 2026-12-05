@@ -71,8 +71,9 @@ describe("parseBackupFile", () => {
   });
 
   it("rejects a backup with no exportedAt timestamp", () => {
-    const { exportedAt: _, ...rest } = sampleBackup();
-    expect(parseBackupFile(rest)).toEqual({
+    const backup = sampleBackup();
+    delete backup.exportedAt;
+    expect(parseBackupFile(backup)).toEqual({
       success: false,
       error: BACKUP_ERRORS.invalidProjects,
     });

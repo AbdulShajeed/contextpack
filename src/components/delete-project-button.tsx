@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createLocalRepository } from "@/lib/projects/repository";
 
 /**
@@ -19,6 +19,20 @@ export function DeleteProjectButton({
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (confirming) dialogRef.current?.focus();
+  }, [confirming]);
+
+  useEffect(() => {
+    if (!confirming) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape" && !deleting) setConfirming(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [confirming, deleting]);
 
   async function handleDelete() {
     setDeleting(true);
@@ -46,13 +60,19 @@ export function DeleteProjectButton({
 
   return (
     <div
+      ref={dialogRef}
       role="alertdialog"
-      aria-label={`Delete ${title}`}
+      tabIndex={-1}
+      aria-labelledby="delete-title"
+      aria-describedby="delete-description"
       className="flex flex-col gap-3 rounded-2xl border border-red-300 bg-red-50 p-5 dark:border-red-900 dark:bg-red-950/30"
     >
-      <p className="text-sm leading-6">
-        Delete <strong>{title}</strong>? Its brief, instructions and notes will
-        be removed from this browser. This cannot be undone.
+      <p id="delete-title" className="text-sm font-medium">
+        Delete <strong>{title}</strong>?
+      </p>
+      <p id="delete-description" className="text-sm leading-6">
+        Its brief, instructions, decisions and notes will be removed from this
+        browser. This cannot be undone. Press Escape to keep the project.
       </p>
       {error && (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">

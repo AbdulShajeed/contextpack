@@ -19,7 +19,7 @@ export default function AppLayout({
           </Suspense>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
+      <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
         {children}
       </main>
     </div>
